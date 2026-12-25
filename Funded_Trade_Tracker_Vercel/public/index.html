@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c121b">
+<title>Funded Trade Tracker</title>
+<link rel="stylesheet" href="styles.css">
+<script src="config.js"></script>
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<main>
+<header><div><h1>Funded Trade Tracker</h1><p>Pip calculator &amp; account journal</p></div><div class="header-actions"><span id="identity" class="muted"></span><button id="logout" hidden>Sign out</button></div></header>
+<p id="notice" class="notice" role="status" hidden></p>
+<section id="auth-panel" class="card auth">
+<h2>Sign in to save your trades</h2>
+<form id="auth-form"><label>Email<input id="email" type="email" required autocomplete="email"></label><label>Password<input id="password" type="password" required minlength="6" autocomplete="current-password"></label><div class="actions"><button class="primary" type="submit">Sign in</button><button type="button" id="signup">Create login</button></div></form>
+<p class="muted small">Your accounts and trade history are private to your login.</p>
+</section>
+<section id="account-panel" hidden>
+<div class="account-bar"><label>Funded account<select id="account-select"><option value="">Select an account</option></select></label><button class="primary" id="new-account">+ New account</button><button id="edit-account" disabled>Limits</button><button id="refresh" title="Refresh saved data">Refresh</button></div>
+<div id="no-account" class="card muted" hidden>Add your funded account to begin saving trades.</div>
+<div id="dashboard" hidden>
+<div class="metrics">
+<div class="stat"><span>Account balance</span><strong id="balance">—</strong><small id="starting">—</small></div>
+<div class="stat"><span>Total P&amp;L</span><strong id="pnl">—</strong><small id="pnl-percent">—</small></div>
+<div class="stat"><span>Today's P&amp;L</span><strong id="daily-pnl">—</strong><small id="daily-date">—</small></div>
+<div class="stat"><span>Win rate</span><strong id="win-rate">—</strong><small id="wins">—</small></div>
+</div>
+<div class="limits">
+<div class="card limit"><div class="row"><span>Daily loss room</span><strong id="daily-room">—</strong></div><progress id="daily-progress" max="100" value="0"></progress><small id="daily-detail" class="muted">—</small></div>
+<div class="card limit"><div class="row"><span>Overall loss room</span><strong id="overall-room">—</strong></div><progress id="overall-progress" max="100" value="0"></progress><small id="overall-detail" class="muted">—</small></div>
+</div>
+<p id="account-note" class="small muted"></p>
+</div>
+</section>
+<div class="layout">
+<section class="card">
+<h2>Trade calculator</h2>
+<form id="trade" novalidate>
+<label>Instrument<select id="symbol"></select></label>
+<div class="two"><label>Entry price<input id="entry" type="number" step="any" inputmode="decimal" placeholder="2650.00"></label><label>Stop-loss price<input id="stop" type="number" step="any" inputmode="decimal" placeholder="2645.00"></label></div>
+<div class="two"><label>Risk amount ($)<input id="risk" type="number" step="any" inputmode="decimal" placeholder="50.00"></label><label>Take-profit price <span class="muted">(optional)</span><input id="target" type="number" step="any" inputmode="decimal" placeholder="2660.00"></label></div>
+<div class="cross" id="cross" hidden><label id="cross-label" for="cross-rate">USD conversion rate</label><input id="cross-rate" type="number" step="any" inputmode="decimal"><span class="small muted">Current USD value of one unit of the quote currency.</span></div>
+<div class="actions"><button class="primary" type="submit">Calculate</button><button type="button" id="clear">Clear</button></div>
+</form>
+</section>
+<section class="card">
+<h2>Position size</h2>
+<div class="result-top"><small>Calculated lot size</small><div class="lot" id="lot">— lots</div><p id="result-caption">Enter your trade details.</p></div>
+<div class="kv"><span>Direction</span><strong id="direction">—</strong></div>
+<div class="kv"><span>Price distance</span><strong id="distance">—</strong></div>
+<div class="kv"><span>Pips / reporting units</span><strong id="pips">—</strong></div>
+<div class="kv"><span>Ticks</span><strong id="ticks">—</strong></div>
+<div class="kv"><span>Value per pip / point (1 lot)</span><strong id="value">—</strong></div>
+<div class="kv"><span>Estimated loss at stop</span><strong id="loss">—</strong></div>
+<div class="kv"><span>Estimated profit at target</span><strong id="profit">—</strong></div>
+<p class="warning" id="warning">Verify contract sizes and lot increments in MT5.</p>
+<button class="primary full" id="save-trade" type="button" disabled>Save as open trade</button>
+</section>
+</div>
+<section id="history-panel" class="card history" hidden>
+<div class="row"><h2>Trade history</h2><span id="trade-count" class="muted"></span></div>
+<div class="table-scroll"><table><thead><tr><th>Trade</th><th>Entry / SL / TP</th><th>Lots</th><th>Risk</th><th>Status</th><th>P&amp;L</th><th>Actions</th></tr></thead><tbody id="trades"></tbody></table></div>
+<p id="empty-trades" class="muted small" hidden>No trades saved yet.</p>
+</section>
+<footer>Calculated estimates only. Fixed example instrument specs must match your MT5 broker. Journal tracks realized P&amp;L only, not floating equity, margin, commissions, slippage or official prop-firm compliance.</footer>
+</main>
+<dialog id="account-dialog">
+<form id="account-form">
+<div class="row"><h2 id="account-title">New funded account</h2><button type="button" class="plain" data-dismiss="account-dialog" aria-label="Close">×</button></div>
+<label>Account name<input id="account-name" required maxlength="100" placeholder="FundingPips $5,000"></label>
+<div class="two"><label>Starting balance ($)<input id="account-balance" type="number" required min="0.01" step="0.01" placeholder="5000"></label><label>Purchase date<input id="purchase" type="date" required></label></div>
+<div class="two"><label>Maximum loss<input id="max-loss" type="number" required min="0.01" step="0.01" placeholder="10"></label><label>Unit<select id="max-mode"><option value="percent">Percent (%)</option><option value="usd">USD ($)</option></select></label></div>
+<div class="two"><label>Daily loss<input id="daily-loss" type="number" required min="0.01" step="0.01" placeholder="5"></label><label>Unit<select id="daily-mode"><option value="percent">Percent (%)</option><option value="usd">USD ($)</option></select></label></div>
+<label>Daily reset (server timezone)<select id="reset-offset"></select><small class="muted">Fixed UTC offset. Choose your firm's server time zone.</small></label>
+<p class="small muted">Limits use the original balance and realized net P&amp;L. They are not a live drawdown checker.</p>
+<p class="warning error" id="account-error" hidden></p><button type="submit" class="primary" id="save-account">Save account</button>
+</form>
+</dialog>
+<dialog id="close-dialog">
+<form id="close-form">
+<div class="row"><h2 id="close-title">Close trade</h2><button class="plain" type="button" data-dismiss="close-dialog" aria-label="Close">×</button></div>
+<p class="muted" id="close-description"></p>
+<label>Exit price<input id="exit-price" type="number" min="0" step="any" inputmode="decimal"><span class="small muted">Uses saved SL / TP by default. Change for different fills.</span></label>
+<label>Actual net P&amp;L ($) <span class="muted">(optional)</span><input id="actual-pnl" type="number" step="0.01" inputmode="decimal" placeholder="e.g. -50 or 100"><span class="small muted">Enter MT5's net result including costs to override the estimate.</span></label>
+<label>Closed at (your device local time)<input type="datetime-local" id="closed-at" required></label>
+<div class="kv"><span>Result to record</span><strong id="close-preview">—</strong></div>
+<p class="warning error" id="close-error" hidden></p><button type="submit" class="primary" id="confirm-close">Confirm close</button>
+</form>
+</dialog>
+</body></html>
