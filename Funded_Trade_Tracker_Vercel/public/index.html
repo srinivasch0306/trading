@@ -3,23 +3,26 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0c121b">
-<title>Funded Trade Tracker</title>
-<link rel="stylesheet" href="styles.css">
-<script src="config.js"></script>
-<script type="module" src="app.mjs"></script>
+<title>Demo Funded Trade Tracker</title>
+<style>
+
+:root{color-scheme:dark;--bg:#0c121b;--card:#151f2d;--line:#29384b;--text:#eff4fb;--muted:#a5b5c9;--green:#63e5b3;--red:#ff9c9c;--amber:#f5c87d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#182a3b 0,transparent 48%),var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;min-height:100vh}
+main{max-width:1150px;margin:auto;padding:32px 22px 30px}header{display:flex;justify-content:space-between;align-items:end;margin-bottom:24px;gap:14px}h1{font-size:30px;line-height:1.15;letter-spacing:-1px;margin:0;font-weight:730}header p{color:var(--muted);margin:7px 0 0;font-size:13px}.usd{color:var(--muted);font-size:12px;white-space:nowrap}.layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.card{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:23px;box-shadow:0 10px 40px #0002;min-width:0}h2{font-size:16px;margin:0 0 16px;letter-spacing:-.2px}label{display:block;font-size:12px;font-weight:600;color:#cbd7e7}input,select{width:100%;display:block;margin-top:6px;border:1px solid #3b4c64;background:#0f1825;color:var(--text);padding:12px 13px;border-radius:8px;font:inherit;font-size:15px;outline:none;min-width:0}input:focus,select:focus,button:focus-visible{outline:2px solid var(--green);outline-offset:1px}input::placeholder{color:#73869e}form{display:flex;flex-direction:column;gap:15px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field-note{color:var(--muted);font-size:11px;display:block;margin:5px 0 0;line-height:1.45}.actions{display:flex;gap:9px;margin-top:5px}button{font:inherit;border:1px solid #384e65;background:#213247;color:var(--text);border-radius:8px;padding:11px 14px;font-weight:650}button.primary{background:var(--green);border-color:var(--green);color:#103225;flex:1}button:hover{filter:brightness(1.12)}button:disabled{opacity:.4;cursor:not-allowed}.result-top{padding:20px 18px;background:linear-gradient(110deg,#173d35,#17302e);border:1px solid #336758;border-radius:11px;margin-bottom:12px}.result-top small{display:block;color:#b1daca;font-weight:600}.lot{font-size:45px;letter-spacing:-1.8px;font-weight:750;line-height:1.1;color:var(--green);margin:7px 0}.lot span{font-size:16px;letter-spacing:0;color:#a7cdbc}.result-top p{margin:5px 0 0;color:#bbd2ca;font-size:12px}.kv{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}.kv span{color:var(--muted)}.kv strong{text-align:right}.kv:last-child{border:0}.warning{font-size:12px;line-height:1.6;color:var(--amber);padding:11px 13px;border-radius:8px;background:#2b251e;border:1px solid #554631;margin:14px 0 0}.warning.error{background:#362227;border-color:#70424b;color:var(--red)}.warning[hidden],.cross[hidden]{display:none!important}.muted{color:var(--muted)}.buy{color:var(--green)}.sell{color:var(--red)}footer{max-width:1150px;margin:auto;padding:0 22px 22px;text-align:center;color:var(--muted);font-size:11px}.copy{width:100%;margin-top:12px}.cross{padding:10px 12px;border-radius:8px;background:#101925;border:1px solid var(--line)}
+@media(max-width:650px){main{padding:25px 14px 19px}.layout{grid-template-columns:1fr}.card{padding:18px}.lot{font-size:40px}h1{font-size:26px}header{margin-bottom:17px}.usd{font-size:11px}}@media(max-width:350px){.two{grid-template-columns:1fr}}
+
+[hidden]{display:none!important}button{cursor:pointer;white-space:nowrap}button:disabled{cursor:not-allowed}small,.small{font-size:12px}.header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.auth{max-width:460px;margin:0 0 20px}.account-bar{display:flex;gap:10px;align-items:end;margin-bottom:16px;flex-wrap:wrap}.account-bar label{flex:1;min-width:200px}.account-bar .primary{flex:0 0 auto}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}.stat{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:17px;display:flex;flex-direction:column;gap:5px}.stat span,.stat small{color:var(--muted);font-size:12px}.stat strong{font-size:24px;letter-spacing:-.8px;overflow-wrap:anywhere}.limits{display:grid;grid-template-columns:1fr 1fr;gap:12px}.limit{padding:15px 17px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.limit progress{width:100%;height:8px;margin:11px 0;display:block;accent-color:var(--green)}.limit progress.danger{accent-color:var(--red)}#account-note{margin:10px 0 20px}#no-account{margin-bottom:16px}.full{width:100%;margin-top:14px}.history{margin-top:16px}.history h2{margin:0}.table-scroll{overflow-x:auto;margin-top:12px}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-size:11px;font-weight:600;text-transform:uppercase}td .sub{display:block;font-size:11px;color:var(--muted);margin-top:3px}.trade-actions{display:flex;gap:5px}.trade-actions button{padding:6px 8px;font-size:12px}.trade-actions .sl{color:var(--red)}.trade-actions .tp{color:var(--green)}.badge{background:#223448;border-radius:5px;padding:4px 7px;font-size:11px}.badge.open{color:var(--amber)}.notice{border:1px solid #355b4b;border-radius:8px;background:#17332d;color:#b6e6ce;padding:12px 14px;margin:0 0 16px}.notice.error{border-color:#754953;background:#35252a;color:var(--red)}dialog{color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:15px;width:min(480px,calc(100vw - 28px));padding:22px;max-height:90vh;overflow:auto}dialog::backdrop{background:#000a}dialog h2,dialog p{margin:0}.plain{border:0;background:transparent;font-size:22px;padding:0 8px}.warning{margin:0;font-size:12px}.card .warning{margin-top:12px}footer{margin:20px 0 0;padding:0;text-align:left}#identity{font-size:12px;overflow-wrap:anywhere}button.primary{color:#103225}input:disabled{opacity:.65}
+@media(max-width:780px){.metrics{grid-template-columns:1fr 1fr}.stat strong{font-size:21px}header{align-items:start}.header-actions{justify-content:end}.limits{gap:9px}}@media(max-width:480px){.limits{grid-template-columns:1fr}.account-bar label{flex-basis:100%}.stat{padding:12px}.stat strong{font-size:20px}header{flex-wrap:wrap}.account-bar button{flex:1}.account-bar .primary{flex:1}}
+
+</style>
 </head>
 <body>
 <main>
-<header><div><h1>Funded Trade Tracker</h1><p>Pip calculator &amp; account journal</p></div><div class="header-actions"><span id="identity" class="muted"></span><button id="logout" hidden>Sign out</button></div></header>
+<header><div><h1>Demo Funded Trade Tracker</h1><p>Pip calculator &amp; account journal</p></div><div class="header-actions"><span class="muted small">Saved on this browser</span></div></header>
 <p id="notice" class="notice" role="status" hidden></p>
-<section id="auth-panel" class="card auth">
-<h2>Sign in to save your trades</h2>
-<form id="auth-form"><label>Email<input id="email" type="email" required autocomplete="email"></label><label>Password<input id="password" type="password" required minlength="6" autocomplete="current-password"></label><div class="actions"><button class="primary" type="submit">Sign in</button><button type="button" id="signup">Create login</button></div></form>
-<p class="muted small">Your accounts and trade history are private to your login.</p>
-</section>
-<section id="account-panel" hidden>
-<div class="account-bar"><label>Funded account<select id="account-select"><option value="">Select an account</option></select></label><button class="primary" id="new-account">+ New account</button><button id="edit-account" disabled>Limits</button><button id="refresh" title="Refresh saved data">Refresh</button></div>
-<div id="no-account" class="card muted" hidden>Add your funded account to begin saving trades.</div>
+<section id="account-panel">
+<div class="account-bar"><label>Demo account<select id="account-select"><option value="">Select an account</option></select></label><button class="primary" id="new-account" disabled>+ New account</button><button id="edit-account" disabled>Limits</button><button id="refresh" title="Refresh saved data" disabled>Refresh</button></div>
+<div id="no-account" class="card muted">Create your first demo account to start saving trades.</div>
 <div id="dashboard" hidden>
 <div class="metrics">
 <div class="stat"><span>Account balance</span><strong id="balance">—</strong><small id="starting">—</small></div>
@@ -64,11 +67,11 @@
 <div class="table-scroll"><table><thead><tr><th>Trade</th><th>Entry / SL / TP</th><th>Lots</th><th>Risk</th><th>Status</th><th>P&amp;L</th><th>Actions</th></tr></thead><tbody id="trades"></tbody></table></div>
 <p id="empty-trades" class="muted small" hidden>No trades saved yet.</p>
 </section>
-<footer>Calculated estimates only. Fixed example instrument specs must match your MT5 broker. Journal tracks realized P&amp;L only, not floating equity, margin, commissions, slippage or official prop-firm compliance.</footer>
+<footer>Demo journal only. Data stays on this browser and website address; clearing site data may remove it. Calculated estimates only. Fixed example instrument specs must match your MT5 broker. Journal tracks realized P&amp;L only, not floating equity, margin, commissions, slippage or official prop-firm compliance.</footer>
 </main>
 <dialog id="account-dialog">
 <form id="account-form">
-<div class="row"><h2 id="account-title">New funded account</h2><button type="button" class="plain" data-dismiss="account-dialog" aria-label="Close">×</button></div>
+<div class="row"><h2 id="account-title">New demo account</h2><button type="button" class="plain" data-dismiss="account-dialog" aria-label="Close">×</button></div>
 <label>Account name<input id="account-name" required maxlength="100" placeholder="FundingPips $5,000"></label>
 <div class="two"><label>Starting balance ($)<input id="account-balance" type="number" required min="0.01" step="0.01" placeholder="5000"></label><label>Purchase date<input id="purchase" type="date" required></label></div>
 <div class="two"><label>Maximum loss<input id="max-loss" type="number" required min="0.01" step="0.01" placeholder="10"></label><label>Unit<select id="max-mode"><option value="percent">Percent (%)</option><option value="usd">USD ($)</option></select></label></div>
@@ -89,4 +92,393 @@
 <p class="warning error" id="close-error" hidden></p><button type="submit" class="primary" id="confirm-close">Confirm close</button>
 </form>
 </dialog>
+<script>
+"use strict";
+
+const make=(label,contract,tick,unit,quote="USD")=>({label,contract,tick,unit,quote,min:.01,step:.01,max:100});
+const PRESETS={
+ XAUUSD:make("Gold",100,.01,.10),
+ XAGUSD:make("Silver",5000,.001,.01),
+ EURUSD:make("Euro / US dollar",100000,.00001,.0001),
+ GBPUSD:make("British pound / US dollar",100000,.00001,.0001),
+ AUDUSD:make("Australian dollar / US dollar",100000,.00001,.0001),
+ NZDUSD:make("New Zealand dollar / US dollar",100000,.00001,.0001),
+ USDJPY:make("US dollar / Japanese yen",100000,.001,.01,"JPY"),
+ USDCAD:make("US dollar / Canadian dollar",100000,.00001,.0001,"CAD"),
+ USDCHF:make("US dollar / Swiss franc",100000,.00001,.0001,"CHF"),
+ EURJPY:make("Euro / Japanese yen",100000,.001,.01,"JPY"),
+ GBPJPY:make("British pound / Japanese yen",100000,.001,.01,"JPY"),
+ AUDJPY:make("Australian dollar / yen",100000,.001,.01,"JPY"),
+ EURGBP:make("Euro / British pound",100000,.00001,.0001,"GBP"),
+ EURAUD:make("Euro / Australian dollar",100000,.00001,.0001,"AUD"),
+ GBPCAD:make("British pound / Canadian dollar",100000,.00001,.0001,"CAD"),
+ BTCUSD:make("Bitcoin",1,.01,1),
+ ETHUSD:make("Ethereum",1,.01,1),
+ NAS100:make("Nasdaq 100",1,.1,1),
+ US30:make("Dow Jones",1,.1,1),
+ SPX500:make("S&P 500",1,.1,1)
+};
+function num(v,label,zero=false){
+ if(v===null||v===undefined||String(v).trim()==="")throw Error("Enter "+label+".");
+ const x=Number(v);if(!Number.isFinite(x)||(zero?x<0:x<=0))throw Error(label+" must be "+(zero?"non-negative":"greater than zero")+".");return x;
+}
+function estimate({symbol,entry,stop,risk,crossRate=""}){
+ if(!Object.hasOwn(PRESETS,symbol))throw Error("Select a supported instrument.");
+ const p=PRESETS[symbol];
+ entry=num(entry,"Entry price");stop=num(stop,"Stop-loss price");risk=num(risk,"Risk amount");
+ const contract=num(p.contract,"Contract size"),tick=num(p.tick,"Tick size"),unit=num(p.unit,"Pip / point size");
+ const min=num(p.min,"Minimum lot"),step=num(p.step,"Lot increment"),max=num(p.max,"Maximum lot");
+ if(min>max)throw Error("Maximum lot cannot be smaller than minimum lot.");
+ if(entry===stop)throw Error("Entry and stop-loss must be different.");
+ const aligned=x=>Math.abs(x/tick-Math.round(x/tick))<1e-6;
+ if(!aligned(entry)||!aligned(stop))throw Error("Price must align with tick size "+tick+".");
+ const direction=entry>stop?"BUY":"SELL";
+ let conversion,conversionNote="";
+ if(p.quote==="USD")conversion=1;
+ else if(symbol.startsWith("USD")){
+  conversion=1/stop;
+  conversionNote="USD conversion estimated at the stop price.";
+ }else{
+  conversion=num(crossRate,"USD value of 1 "+p.quote);
+  conversionNote="Non-USD conversion uses your entered rate.";
+ }
+ const value=contract*tick*conversion;
+ const ticks=Math.round(Math.abs(entry-stop)/tick),distance=ticks*tick,pips=distance/unit;
+ const perLot=ticks*value;
+ if(!Number.isFinite(perLot)||perLot<=0)throw Error("Invalid estimated one-lot risk.");
+ const raw=risk/perLot;let lot=0;
+ if(raw+1e-10>=min){
+  let k=Math.floor((Math.min(max,raw)-min)/step+1e-9);
+  if(k>=0)lot=Number((min+k*step).toFixed(12));
+  // Prevent rounding up beyond the entered risk or broker maximum.
+  while(lot>0&&(lot*perLot>risk+1e-9||lot>max+1e-10)){k--;lot=k<0?0:Number((min+k*step).toFixed(12));}
+ }
+ return {direction,distance,ticks,pips,unit,lot,step,min,loss:lot*perLot,pipValue:value*unit/tick,
+  positionPipValue:lot*value*unit/tick,perLot,risk,entry,stop,symbol,conversionNote,contract,tick,quote:p.quote,conversion};
+}
+
+function closeEstimate(trade, exit) {
+  exit=num(exit,"Exit price");
+  const entry=Number(trade.entry), lot=Number(trade.lot), contract=Number(trade.contract_size);
+  const rate=trade.quote_currency==="USD"?1:trade.symbol.startsWith("USD")?1/exit:Number(trade.quote_rate);
+  const pnl=(exit-entry)*(trade.direction==="BUY"?1:-1)*lot*contract*rate;
+  if(!Number.isFinite(pnl)) throw Error("Invalid trade calculation.");
+  return cents(pnl);
+}
+const cents=x=>Math.round((Number(x)+Number.EPSILON)*100)/100;
+function dayKey(value, offset=0){
+  return new Date(new Date(value).getTime()+Number(offset)*60000).toISOString().slice(0,10);
+}
+function limitAmount(balance,value,mode){return cents(mode==="percent"?Number(balance)*Number(value)/100:Number(value));}
+function accountStats(account,trades,now=new Date()){
+  const start=Number(account.starting_balance), today=dayKey(now,account.reset_offset);
+  let pnl=0,daily=0,openRisk=0,wins=0,losses=0,closed=0,open=0;
+  for(const t of trades){
+    if(t.status==="open"){open++;openRisk+=Number(t.planned_loss);continue;}
+    const n=Number(t.realized_pnl);
+    pnl+=n;closed++;if(n>0)wins++;if(n<0)losses++;
+    if(dayKey(t.closed_at,account.reset_offset)===today)daily+=n;
+  }
+  pnl=cents(pnl);daily=cents(daily);
+  const max=limitAmount(start,account.max_loss_value,account.max_loss_mode);
+  const day=limitAmount(start,account.daily_loss_value,account.daily_loss_mode);
+  // Static initial-balance limits and realized net P&L only; no floating equity.
+  const maxRemaining=cents(max+pnl),dailyRemaining=cents(day+daily);
+  return {balance:cents(start+pnl),pnl,percent:pnl/start*100,daily,dailyPercent:daily/start*100,
+    max,dailyLimit:day,maxRemaining,dailyRemaining,openRisk:cents(openRisk),
+    wins,losses,closed,open,winRate:closed?wins/closed*100:0,today,
+    maxBreach:maxRemaining<=0,dailyBreach:dailyRemaining<=0};
+}
+
+
+// Each browser origin keeps its own journal. No network or authentication.
+function openLocalDatabase(){
+ return new Promise((resolve,reject)=>{
+  if(!("indexedDB" in window)){reject(Error("This browser does not support IndexedDB."));return;}
+  const request=indexedDB.open("funded-demo-journal",1);
+  request.onupgradeneeded=()=>{
+   const database=request.result;
+   if(!database.objectStoreNames.contains("accounts"))database.createObjectStore("accounts",{keyPath:"id"});
+   if(!database.objectStoreNames.contains("trades")){
+    const store=database.createObjectStore("trades",{keyPath:"id"});
+    store.createIndex("account_id","account_id",{unique:false});
+   }
+  };
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error||Error("Could not open browser database."));
+  request.onblocked=()=>reject(Error("Close the tracker in other tabs and reload."));
+ });
+}
+function transact(storeName,mode,operation){
+ return new Promise((resolve,reject)=>{
+  let tx,result,customError;
+  try{
+   tx=db.transaction(storeName,mode);
+   tx.oncomplete=()=>resolve(result);
+   tx.onabort=()=>reject(customError||tx.error||Error("Database transaction aborted."));
+   tx.onerror=()=>{}; // Abort handles errors and waits for commit.
+   operation(tx.objectStore(storeName),value=>{result=value;},err=>{customError=err;tx.abort();});
+  }catch(e){if(tx){try{tx.abort();}catch{}}reject(e);}
+ });
+}
+function readRows(storeName,sortField,accountId=null){
+ return transact(storeName,"readonly",(store,done)=>{
+  const req=accountId===null?store.getAll():store.index("account_id").getAll(accountId);
+  req.onsuccess=()=>done(req.result.sort((a,b)=>String(b[sortField]).localeCompare(String(a[sortField]))||String(b.id).localeCompare(String(a.id))));
+ });
+}
+function uniqueId(){return crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,"0")).join("");}
+function insertRecord(storeName,fields){
+ const record={...fields,id:uniqueId()};
+ return transact(storeName,"readwrite",(store,done)=>{const req=store.add(record);req.onsuccess=()=>done(record);});
+}
+function updateRecord(storeName,id,patch,predicate=()=>true){
+ return transact(storeName,"readwrite",(store,done,fail)=>{
+  const req=store.get(id);
+  req.onsuccess=()=>{
+   const row=req.result;
+   if(!row||!predicate(row)){fail(Error("Record was changed or removed. Refresh and try again."));return;}
+   const updated={...row,...patch,id};
+   const write=store.put(updated);write.onsuccess=()=>done(updated);
+  };
+ });
+}
+function removeRecord(storeName,id,predicate=()=>true){
+ return transact(storeName,"readwrite",(store,done,fail)=>{
+  const req=store.get(id);
+  req.onsuccess=()=>{
+   if(!req.result||!predicate(req.result)){fail(Error("Record was changed or removed. Refresh and try again."));return;}
+   const write=store.delete(id);write.onsuccess=()=>done(true);
+  };
+ });
+}
+
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:9});
+const money=n=>Number(n).toLocaleString("en-US",{style:"currency",currency:"USD"});
+const signed=n=>(n>0?"+":"")+money(n);
+const pct=n=>(n>0?"+":"")+Number(n).toFixed(2)+"%";
+const today=()=>dayKey(new Date(),-new Date().getTimezoneOffset());
+const localDateTime=(date=new Date())=>new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);
+let db=null, accounts=[], selected=null, trades=[], result=null, loaded=false, working=false, editing=false, closing=null, generation=0;
+const active=()=>accounts.find(a=>a.id===selected);
+function notice(text="",error=false){$("notice").textContent=text;$("notice").hidden=!text;$("notice").classList.toggle("error",error);}
+function inlineError(id,text=""){$(id).textContent=text;$(id).hidden=!text;}
+function setValue(id,value){$(id).textContent=value;}
+function tone(id,n){$(id).className=n>0?"buy":n<0?"sell":"";}
+function option(value,text){const o=document.createElement("option");o.value=value;o.textContent=text;return o;}
+function refreshCross(){
+ const p=PRESETS[$("symbol").value]; $("cross").hidden=p.quote==="USD"||$("symbol").value.startsWith("USD");
+ setValue("cross-label","USD value of 1 "+p.quote);
+}
+for(const [s,p] of Object.entries(PRESETS))$("symbol").append(option(s,s+" — "+p.label));
+for(let m=-720;m<=840;m+=15){
+ const a=Math.abs(m),label="UTC"+(m<0?"−":"+")+String(Math.floor(a/60)).padStart(2,"0")+":"+String(a%60).padStart(2,"0");
+ $("reset-offset").append(option(String(m),label));
+}
+$("reset-offset").value="0";$("symbol").value="XAUUSD";refreshCross();
+function updateSave(){
+ $("save-trade").disabled=!(db&&active()&&loaded&&result&&result.lot>0&&!working);
+}
+function blankResult(message){
+ result=null;setValue("lot","— lots");setValue("result-caption",message);
+ for(const id of ["direction","distance","pips","ticks","value","loss","profit"])setValue(id,"—");
+ $("direction").className="";updateSave();
+}
+function warning(message,error=false){setValue("warning",message);$("warning").classList.toggle("error",error);}
+function tradeData(r){
+ const target=$("target").value.trim()?num($("target").value,"Take-profit price"):null;
+ if(target!==null&&((r.direction==="BUY"&&target<=r.entry)||(r.direction==="SELL"&&target>=r.entry)))throw Error("Take-profit must be on the profitable side of entry.");
+ if(target!==null&&Math.abs(target/r.tick-Math.round(target/r.tick))>1e-6)throw Error("Take-profit must align with tick size "+r.tick+".");
+ return {symbol:r.symbol,direction:r.direction,entry:r.entry,stop:r.stop,target,requested_risk:cents(r.risk),
+ lot:r.lot,planned_loss:cents(r.loss),pip_distance:r.pips,contract_size:r.contract,pip_size:r.unit,quote_currency:r.quote,quote_rate:r.conversion};
+}
+function calculate(explicit=false){
+ const values=["entry","stop","risk"].map(id=>$(id).value);
+ if(values.some(v=>!v.trim())){blankResult("Enter entry, stop-loss and risk.");warning(explicit?"Complete all required trade fields.":"Verify contract sizes and lot increments in MT5.",explicit);return;}
+ try{
+  const r=estimate({symbol:$("symbol").value,entry:values[0],stop:values[1],risk:values[2],crossRate:$("cross-rate").value});
+  if(cents(r.risk)<=0||Math.abs(r.risk-cents(r.risk))>1e-8)throw Error("Risk must be a positive dollar amount with at most two decimals.");
+  const t=tradeData(r);result=r;
+  setValue("lot",r.lot.toFixed(2)+" lots");setValue("result-caption",r.lot>0?"Rounded down to lot increment.":"No nonzero lot fits the entered risk.");
+  setValue("direction",r.direction);$("direction").className=r.direction==="BUY"?"buy":"sell";
+  setValue("distance",fmt(r.distance));setValue("pips",fmt(r.pips)+" × "+fmt(r.unit));setValue("ticks",fmt(r.ticks));
+  setValue("value",money(r.pipValue));setValue("loss",money(r.loss));setValue("profit",t.target===null?"—":money(closeEstimate(t,t.target)));
+  let note=r.conversionNote+" Verify contract sizes and lot increments in MT5. Costs excluded.";
+  const a=active();
+  if(a&&loaded){const s=accountStats(a,trades);if(r.loss+s.openRisk>=Math.min(s.dailyRemaining,s.maxRemaining))note="Planned open risk meets or exceeds estimated loss room. "+note;}
+  warning(note.trim());updateSave();
+ }catch(e){blankResult("Check your inputs.");warning(e.message,true);}
+}
+$("trade").addEventListener("input",()=>calculate());
+$("trade").addEventListener("submit",e=>{e.preventDefault();calculate(true);});
+$("symbol").addEventListener("change",()=>{for(const i of ["entry","stop","target","cross-rate"])$(i).value="";refreshCross();calculate();});
+$("clear").addEventListener("click",()=>{for(const i of ["entry","stop","risk","target","cross-rate"])$(i).value="";calculate();$("entry").focus();});
+function updateAccountOptions(){
+ const old=selected;$("account-select").replaceChildren();
+ if(!accounts.length)$("account-select").append(option("","No accounts yet"));
+ for(const a of accounts)$("account-select").append(option(a.id,a.name+" · "+money(a.starting_balance)));
+ selected=accounts.some(a=>a.id===old)?old:accounts[0]?.id||null;
+ $("account-select").value=selected||"";
+ $("edit-account").disabled=!selected;
+ $("no-account").hidden=!!selected;
+}
+function renderDashboard(){
+ const a=active();$("dashboard").hidden=!(a&&loaded);$("history-panel").hidden=!(a&&loaded);
+ if(!a||!loaded){$("trades").replaceChildren();updateSave();return;}
+ const s=accountStats(a,trades);
+ setValue("balance",money(s.balance));setValue("starting","Initial "+money(a.starting_balance));
+ setValue("pnl",signed(s.pnl));tone("pnl",s.pnl);setValue("pnl-percent",pct(s.percent));tone("pnl-percent",s.percent);
+ setValue("daily-pnl",signed(s.daily));tone("daily-pnl",s.daily);setValue("daily-date",s.today+" · "+$("reset-offset").querySelector('option[value="'+a.reset_offset+'"]').textContent);
+ setValue("win-rate",s.winRate.toFixed(1)+"%");setValue("wins",s.wins+" wins · "+s.losses+" losses · "+s.closed+" closed");
+ function limit(prefix,room,total,breach){
+  setValue(prefix+"-room",room<0?money(-room)+" over":money(room));tone(prefix+"-room",room<=0?-1:0);
+  const progress=$(prefix+"-progress");progress.value=Math.max(0,Math.min(100,(1-room/total)*100));progress.classList.toggle("danger",breach);
+  setValue(prefix+"-detail",(breach?"Limit reached · ":"")+"Original allowance "+money(total));
+ }
+ limit("daily",s.dailyRemaining,s.dailyLimit,s.dailyBreach);limit("overall",s.maxRemaining,s.max,s.maxBreach);
+ setValue("account-note","Purchased "+a.purchased_on+" · "+s.open+" open trades · "+money(s.openRisk)+" planned open risk (not deducted from realized balance). Static realized loss limits, not live equity.");
+ renderHistory();calculate();
+}
+function cell(row,value,sub=null,cls=""){
+ const td=document.createElement("td");td.textContent=value;if(cls)td.className=cls;
+ if(sub!==null){const s=document.createElement("span");s.className="sub";s.textContent=sub;td.append(s);}
+ row.append(td);return td;
+}
+function action(text,fn,cls=""){const b=document.createElement("button");b.type="button";b.textContent=text;b.className=cls;b.addEventListener("click",fn);return b;}
+function renderHistory(){
+ const body=$("trades");body.replaceChildren();setValue("trade-count",trades.length+" trades");$("empty-trades").hidden=trades.length>0;
+ const label={open:"Open",sl:"SL hit",tp:"TP hit",manual:"Manual close"};
+ for(const t of trades){
+  const row=document.createElement("tr");
+  cell(row,t.symbol+" · "+t.direction,new Date(t.opened_at).toLocaleString(),t.direction==="BUY"?"buy":"sell");
+  cell(row,fmt(t.entry)+" / "+fmt(t.stop)+" / "+(t.target===null?"—":fmt(t.target)),t.closed_at?"Exit "+(t.exit_price===null?"—":fmt(t.exit_price))+" · "+new Date(t.closed_at).toLocaleString():fmt(t.pip_distance)+" pips/units");
+  cell(row,Number(t.lot).toFixed(2));cell(row,money(t.planned_loss));
+  const st=cell(row,"");const chip=document.createElement("span");chip.className="badge "+t.status;chip.textContent=label[t.status];st.append(chip);
+  cell(row,t.status==="open"?"—":signed(Number(t.realized_pnl)),t.status==="open"?null:t.pnl_source,Number(t.realized_pnl)>0?"buy":Number(t.realized_pnl)<0?"sell":"");
+  const c=cell(row,"");const buttons=document.createElement("div");buttons.className="trade-actions";
+  if(t.status==="open"){buttons.append(action("SL",()=>openClose(t,"sl"),"sl"),action("TP",()=>openClose(t,"tp"),"tp"),action("Close",()=>openClose(t,"manual")));}
+  else buttons.append(action("Reopen",()=>reopen(t)));
+  buttons.append(action("Delete",()=>deleteTrade(t)));c.append(buttons);body.append(row);
+ }
+}
+async function loadTrades(){
+ const token=++generation,id=selected;loaded=false;trades=[];renderDashboard();
+ if(!id||!db)return;
+ try{
+  const rows=await readRows("trades","opened_at",id);
+  if(token!==generation||id!==selected||!db)return;
+  trades=rows;loaded=true;renderDashboard();
+ }catch(e){if(token===generation)notice("Could not load trades: "+e.message,true);}
+}
+async function loadAccounts(){
+ if(!db)return;
+ const token=++generation;loaded=false;renderDashboard();
+ try{
+  const rows=await readRows("accounts","created_at");
+  if(token!==generation||!db)return;
+  accounts=rows;updateAccountOptions();await loadTrades();
+ }catch(e){if(token===generation)notice("Could not load accounts: "+e.message,true);}
+}
+$("account-select").addEventListener("change",()=>{selected=$("account-select").value||null;void loadTrades();});
+$("refresh").addEventListener("click",()=>{notice("");void loadAccounts();});
+for(const b of document.querySelectorAll("[data-dismiss]"))b.addEventListener("click",()=>$(b.dataset.dismiss).close());
+function accountDialog(edit){
+ if(!db||working)return;editing=edit;const a=edit?active():null;if(edit&&!a)return;
+ setValue("account-title",edit?"Account & loss limits":"New demo account");
+ $("account-name").value=a?.name||"";$("account-balance").value=a?.starting_balance||"5000";$("purchase").value=a?.purchased_on||today();
+ $("max-loss").value=a?.max_loss_value||"";$("daily-loss").value=a?.daily_loss_value||"";
+ $("max-mode").value=a?.max_loss_mode||"percent";$("daily-mode").value=a?.daily_loss_mode||"percent";$("reset-offset").value=String(a?.reset_offset??0);
+ $("account-balance").disabled=edit;$("purchase").disabled=edit;inlineError("account-error");$("account-dialog").showModal();
+}
+$("new-account").addEventListener("click",()=>accountDialog(false));
+$("edit-account").addEventListener("click",()=>accountDialog(true));
+$("account-form").addEventListener("submit",async e=>{
+ e.preventDefault();if(!db||working)return;inlineError("account-error");
+ try{
+  const name=$("account-name").value.trim();if(!name)throw Error("Enter the account name.");
+  const starting_balance=num($("account-balance").value,"Starting balance");
+  const purchased_on=$("purchase").value;if(purchased_on>today())throw Error("Purchase date cannot be in the future.");
+  const max_loss_value=num($("max-loss").value,"Maximum loss"),daily_loss_value=num($("daily-loss").value,"Daily loss");
+  const max_loss_mode=$("max-mode").value,daily_loss_mode=$("daily-mode").value;
+  const max=limitAmount(starting_balance,max_loss_value,max_loss_mode),day=limitAmount(starting_balance,daily_loss_value,daily_loss_mode);
+  if(max>starting_balance||max<=0||day>max||day<=0)throw Error("Daily loss must not exceed maximum loss; both must be positive and within the initial balance.");
+  const payload={name,max_loss_value,max_loss_mode,daily_loss_value,daily_loss_mode,reset_offset:Number($("reset-offset").value)};
+  working=true;$("save-account").disabled=true;updateSave();
+  if(editing){await updateRecord("accounts",selected,payload);}
+  else{const a=await insertRecord("accounts",{...payload,starting_balance,purchased_on,created_at:new Date().toISOString()});selected=a.id;}
+  $("account-dialog").close();notice("Account saved.");await loadAccounts();
+ }catch(err){inlineError("account-error",err.message);if(!$("account-dialog").open)notice(err.message,true);}
+ finally{working=false;$("save-account").disabled=false;updateSave();}
+});
+$("save-trade").addEventListener("click",async()=>{
+ calculate(true);if(!result||!active()||!loaded||!db||working||result.lot<=0)return;
+ const id=selected,t=tradeData(result),s=accountStats(active(),trades);
+ if(t.planned_loss+s.openRisk>=Math.min(s.maxRemaining,s.dailyRemaining)&&!confirm("This planned risk meets or exceeds estimated remaining loss room, including other open risks. Save the record anyway?"))return;
+ working=true;updateSave();
+ try{
+  await insertRecord("trades",{...t,account_id:id,opened_at:new Date().toISOString(),status:"open",closed_at:null,exit_price:null,realized_pnl:null,pnl_source:null});
+  notice("Demo trade saved as open.");for(const i of ["entry","stop","target","risk"])$(i).value="";calculate();if(selected===id)await loadTrades();
+ }catch(e){notice("Could not save trade: "+e.message,true);}
+ finally{working=false;updateSave();}
+});
+function openClose(t,status){
+ if(working)return;closing={t,status};
+ setValue("close-title",status==="sl"?"Mark SL hit":status==="tp"?"Mark TP hit":"Close trade");
+ setValue("close-description",t.symbol+" · "+t.direction+" · "+Number(t.lot).toFixed(2)+" lots");
+ $("exit-price").value=status==="sl"?t.stop:status==="tp"?(t.target??""):"";
+ $("actual-pnl").value="";$("closed-at").value=localDateTime();
+ inlineError("close-error");previewClose();$("close-dialog").showModal();
+}
+function settlement(){
+ if(!closing)throw Error("No trade selected.");
+ const exit=$("exit-price").value.trim()?num($("exit-price").value,"Exit price"):null;
+ const actual=$("actual-pnl").value.trim();let pnl;
+ if(actual!==""){pnl=Number(actual);if(!Number.isFinite(pnl))throw Error("Enter a valid net P&L.");pnl=cents(pnl);}
+ else{if(exit===null)throw Error("Enter an exit price or actual net P&L.");pnl=closeEstimate(closing.t,exit);}
+ return {exit_price:exit,realized_pnl:pnl,pnl_source:actual!==""?"actual":"estimated"};
+}
+function previewClose(){try{const p=settlement();setValue("close-preview",signed(p.realized_pnl)+" · "+p.pnl_source);tone("close-preview",p.realized_pnl);}catch{setValue("close-preview","—");$("close-preview").className="";}}
+$("close-form").addEventListener("input",previewClose);
+$("close-form").addEventListener("submit",async e=>{
+ e.preventDefault();if(!closing||working||!db)return;inlineError("close-error");
+ const {t,status}=closing;try{
+  const p=settlement();let closed=new Date($("closed-at").value);
+  const opened=new Date(t.opened_at),now=new Date();
+  if(!Number.isFinite(closed.getTime())||closed>now)throw Error("Close time must be valid and cannot be in the future.");
+  // datetime-local has minute precision; allow an immediate close in the same minute.
+  if(closed<opened&&Math.floor(closed/60000)===Math.floor(opened/60000))closed=opened;
+  if(closed<opened)throw Error("Close time cannot precede the saved opening time.");
+  working=true;$("confirm-close").disabled=true;updateSave();
+  await updateRecord("trades",t.id,{...p,status,closed_at:closed.toISOString()},r=>r.account_id===t.account_id&&r.status==="open");
+  $("close-dialog").close();closing=null;notice("Closed trade recorded: "+signed(p.realized_pnl));await loadTrades();
+ }catch(err){inlineError("close-error",err.message);if(!$("close-dialog").open)notice(err.message,true);}
+ finally{working=false;$("confirm-close").disabled=false;updateSave();}
+});
+async function reopen(t){
+ if(working||!confirm("Reopen this trade? The recorded realized P&L will be removed from the balance."))return;
+ working=true;updateSave();
+ try{await updateRecord("trades",t.id,{status:"open",closed_at:null,exit_price:null,realized_pnl:null,pnl_source:null},r=>r.status===t.status&&r.closed_at===t.closed_at);notice("Trade reopened.");await loadTrades();}
+ catch(e){notice(e.message,true);}finally{working=false;updateSave();}
+}
+async function deleteTrade(t){
+ if(working||!confirm("Delete this trade permanently? Account totals will be recalculated."))return;
+ working=true;updateSave();
+ try{await removeRecord("trades",t.id,r=>r.status===t.status&&r.closed_at===t.closed_at);notice("Trade deleted.");await loadTrades();}
+ catch(e){notice(e.message,true);}finally{working=false;updateSave();}
+}
+// Recompute the current day's totals across reset time while the app stays open.
+setInterval(()=>{if(loaded&&active()&&!working)renderDashboard();},60000);
+calculate();
+async function init(){
+ try{
+  db=await openLocalDatabase();
+  db.onversionchange=()=>{db.close();db=null;loaded=false;$("new-account").disabled=true;$("refresh").disabled=true;renderDashboard();notice("Database changed in another tab. Reload this page.",true);};
+  $("new-account").disabled=false;$("refresh").disabled=false;
+  await loadAccounts();
+ }catch(e){notice("Unable to open local storage: "+e.message+". The calculator is still available.",true);}
+}
+void init();
+
+</script>
 </body></html>
