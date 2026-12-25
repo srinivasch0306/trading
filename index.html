@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c121b">
+<title>Pip & Lot Calculator</title>
+<style>
+:root{color-scheme:dark;--bg:#0c121b;--card:#151f2d;--line:#29384b;--text:#eff4fb;--muted:#a5b5c9;--green:#63e5b3;--red:#ff9c9c;--amber:#f5c87d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#182a3b 0,transparent 48%),var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;min-height:100vh}
+main{max-width:940px;margin:auto;padding:55px 22px 30px}header{display:flex;justify-content:space-between;align-items:end;margin-bottom:24px;gap:14px}h1{font-size:30px;line-height:1.15;letter-spacing:-1px;margin:0;font-weight:730}header p{color:var(--muted);margin:7px 0 0;font-size:13px}.usd{color:var(--muted);font-size:12px;white-space:nowrap}.layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.card{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:23px;box-shadow:0 10px 40px #0002;min-width:0}h2{font-size:16px;margin:0 0 16px;letter-spacing:-.2px}label{display:block;font-size:12px;font-weight:600;color:#cbd7e7}input,select{width:100%;display:block;margin-top:6px;border:1px solid #3b4c64;background:#0f1825;color:var(--text);padding:12px 13px;border-radius:8px;font:inherit;font-size:15px;outline:none;min-width:0}input:focus,select:focus,button:focus-visible,summary:focus-visible{outline:2px solid var(--green);outline-offset:1px}select,button,summary{cursor:pointer}input::placeholder{color:#73869e}form{display:flex;flex-direction:column;gap:15px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field-note{color:var(--muted);font-size:11px;display:block;margin:5px 0 0;line-height:1.45}.settings{border-top:1px solid var(--line);padding-top:14px}summary{color:var(--muted);font-weight:600;font-size:12px}.advanced{display:flex;flex-direction:column;gap:12px;margin-top:14px}.actions{display:flex;gap:9px;margin-top:5px}button{font:inherit;border:1px solid #384e65;background:#213247;color:var(--text);border-radius:8px;padding:11px 14px;font-weight:650}button.primary{background:var(--green);border-color:var(--green);color:#103225;flex:1}button:hover{filter:brightness(1.12)}button:disabled{opacity:.4;cursor:not-allowed}.result-top{padding:20px 18px;background:linear-gradient(110deg,#173d35,#17302e);border:1px solid #336758;border-radius:11px;margin-bottom:12px}.result-top small{display:block;color:#b1daca;font-weight:600}.lot{font-size:45px;letter-spacing:-1.8px;font-weight:750;line-height:1.1;color:var(--green);margin:7px 0}.lot span{font-size:16px;letter-spacing:0;color:#a7cdbc}.result-top p{margin:5px 0 0;color:#bbd2ca;font-size:12px}.kv{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}.kv span{color:var(--muted)}.kv strong{text-align:right}.kv:last-child{border:0}.warning{font-size:12px;line-height:1.6;color:var(--amber);padding:11px 13px;border-radius:8px;background:#2b251e;border:1px solid #554631;margin:14px 0 0}.warning.error{background:#362227;border-color:#70424b;color:var(--red)}.warning[hidden],.cross[hidden]{display:none!important}.muted{color:var(--muted)}.buy{color:var(--green)}.sell{color:var(--red)}footer{max-width:940px;margin:auto;padding:0 22px 22px;text-align:center;color:var(--muted);font-size:11px}.note{font-size:11px;color:var(--muted);line-height:1.5;margin:9px 0 0}.tiny{font-size:12px;background:transparent;flex:1;color:var(--muted);padding:8px 10px}.copy{width:100%;margin-top:12px}.cross{padding:10px 12px;border-radius:8px;background:#101925;border:1px solid var(--line)}
+@media(max-width:650px){main{padding:25px 14px 19px}.layout{grid-template-columns:1fr}.card{padding:18px}.lot{font-size:40px}h1{font-size:26px}header{margin-bottom:17px}.usd{font-size:11px}}@media(max-width:350px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>Pip &amp; Lot Calculator</h1><p>Forex, gold, crypto and indices.</p></div><div class="usd">USD account</div></header>
+<div class="layout">
+<section class="card">
+<h2>Trade details</h2>
+<form id="trade" novalidate>
+<label>Instrument<select id="symbol"></select></label>
+<div class="two"><label>Entry price<input id="entry" type="number" step="any" inputmode="decimal" placeholder="2650.00"></label><label>Stop-loss price<input id="stop" type="number" step="any" inputmode="decimal" placeholder="2645.00"></label></div>
+<label>Risk amount ($)<input id="risk" type="number" step="any" inputmode="decimal" placeholder="50.00"></label>
+<div class="cross" id="cross" hidden><label id="cross-label" for="cross-rate">USD conversion rate</label><input id="cross-rate" type="number" step="any" inputmode="decimal" placeholder="Enter current rate"><span class="field-note">Needed for non-USD cross pairs unless you provide the USD loss tick value below.</span></div>
+<details class="settings">
+<summary>Optional broker settings</summary>
+<div class="advanced">
+<div class="two"><label>Contract size / lot<input id="contract" type="number" step="any"></label><label>Tick size<input id="tick" type="number" step="any"></label></div>
+<div class="two"><label>Pip / point size<input id="unit" type="number" step="any"></label><label>USD loss value / tick / lot<input id="tick-value" type="number" step="any" placeholder="Auto"></label></div>
+<div class="two"><label>Minimum lot<input id="minimum" type="number" step="any"></label><label>Lot increment<input id="step" type="number" step="any"></label></div>
+<label>Maximum lot<input id="maximum" type="number" step="any"></label>
+<div class="two"><label>Estimated round-trip cost ($/lot)<input id="fee" type="number" step="any" value="0"></label><label>Slippage buffer (ticks)<input id="buffer" type="number" step="1" value="0"></label></div>
+<p class="note">Check MT5 → Market Watch → Specification. Example defaults are not universal. The tick-value override is USD loss per one tick for one full lot.</p>
+<div class="actions"><button class="tiny" type="button" id="reset-spec">Restore defaults</button></div>
+</div>
+</details>
+<div class="actions"><button class="primary" type="submit">Calculate</button><button type="button" id="clear">Clear</button></div>
+</form>
+</section>
+<section class="card">
+<h2>Position size</h2>
+<div class="result-top"><small>Calculated lot size</small><div class="lot" id="lot">— <span>lots</span></div><p id="result-caption">Choose an instrument and enter your prices.</p></div>
+<div class="kv"><span>Direction</span><strong id="direction">—</strong></div>
+<div class="kv"><span>Price distance</span><strong id="distance">—</strong></div>
+<div class="kv"><span>Pips / reporting units</span><strong id="pips">—</strong></div>
+<div class="kv"><span>Ticks</span><strong id="ticks">—</strong></div>
+<div class="kv"><span>Value per pip / point (1 lot)</span><strong id="value">—</strong></div>
+<div class="kv"><span>Value per pip / point (position)</span><strong id="position-value">—</strong></div>
+<div class="kv"><span>Estimated loss at buffered stop</span><strong id="loss">—</strong></div>
+<p class="warning" id="warning">Illustrative broker settings. Adjust the contract and lot increment to match your broker.</p>
+<button class="copy" id="copy" type="button" disabled>Copy result</button>
+</section>
+</div>
+</main>
+<footer>Estimates only. No live price feed, margin or account-rule check. Costs and slippage can exceed the estimate.</footer>
+<script>
+"use strict";
+/* Calculation engine — no dependencies, no network access, no account data. */
+const make=(label,contract,tick,unit,quote="USD")=>({label,contract,tick,unit,quote,min:.01,step:.01,max:100});
+const PRESETS={
+ XAUUSD:make("Gold",100,.01,.10),
+ XAGUSD:make("Silver",5000,.001,.01),
+ EURUSD:make("Euro / US dollar",100000,.00001,.0001),
+ GBPUSD:make("British pound / US dollar",100000,.00001,.0001),
+ AUDUSD:make("Australian dollar / US dollar",100000,.00001,.0001),
+ NZDUSD:make("New Zealand dollar / US dollar",100000,.00001,.0001),
+ USDJPY:make("US dollar / Japanese yen",100000,.001,.01,"JPY"),
+ USDCAD:make("US dollar / Canadian dollar",100000,.00001,.0001,"CAD"),
+ USDCHF:make("US dollar / Swiss franc",100000,.00001,.0001,"CHF"),
+ EURJPY:make("Euro / Japanese yen",100000,.001,.01,"JPY"),
+ GBPJPY:make("British pound / Japanese yen",100000,.001,.01,"JPY"),
+ AUDJPY:make("Australian dollar / yen",100000,.001,.01,"JPY"),
+ EURGBP:make("Euro / British pound",100000,.00001,.0001,"GBP"),
+ EURAUD:make("Euro / Australian dollar",100000,.00001,.0001,"AUD"),
+ GBPCAD:make("British pound / Canadian dollar",100000,.00001,.0001,"CAD"),
+ BTCUSD:make("Bitcoin",1,.01,1),
+ ETHUSD:make("Ethereum",1,.01,1),
+ NAS100:make("Nasdaq 100",1,.1,1),
+ US30:make("Dow Jones",1,.1,1),
+ SPX500:make("S&P 500",1,.1,1)
+};
+function num(v,label,zero=false){
+ if(v===null||v===undefined||String(v).trim()==="")throw Error("Enter "+label+".");
+ const x=Number(v);if(!Number.isFinite(x)||(zero?x<0:x<=0))throw Error(label+" must be "+(zero?"non-negative":"greater than zero")+".");return x;
+}
+function estimate({symbol,entry,stop,risk,settings={},crossRate="",fee=0,buffer=0}){
+ if(!Object.hasOwn(PRESETS,symbol))throw Error("Select a supported instrument.");
+ const p={...PRESETS[symbol],...settings};
+ entry=num(entry,"Entry price");stop=num(stop,"Stop-loss price");risk=num(risk,"Risk amount");
+ const contract=num(p.contract,"Contract size"),tick=num(p.tick,"Tick size"),unit=num(p.unit,"Pip / point size");
+ const min=num(p.min,"Minimum lot"),step=num(p.step,"Lot increment"),max=num(p.max,"Maximum lot");
+ fee=num(fee,"Estimated costs",true);buffer=num(buffer,"Slippage buffer",true);
+ if(min>max)throw Error("Maximum lot cannot be smaller than minimum lot.");
+ if(!Number.isInteger(buffer))throw Error("Slippage buffer must be a whole number of ticks.");
+ if(entry===stop)throw Error("Entry and stop-loss must be different.");
+ const aligned=x=>Math.abs(x/tick-Math.round(x/tick))<1e-6;
+ if(!aligned(entry)||!aligned(stop))throw Error("Price must align with tick size "+tick+".");
+ const direction=entry>stop?"BUY":"SELL";
+ const side=direction==="BUY"?1:-1,effectiveStop=stop-side*buffer*tick;
+ if(effectiveStop<=0)throw Error("Buffered stop price must be positive.");
+ let value,conversion,conversionNote="";
+ if(String(p.tickValue??"").trim()!==""){
+  value=num(p.tickValue,"Loss tick value");
+ }else{
+  if(p.quote==="USD"){conversion=1;}
+  else if(symbol.startsWith("USD")){
+    conversion=1/effectiveStop;
+    conversionNote="USD conversion estimated at the buffered stop price.";
+  }else{
+    conversion=num(crossRate,"USD value of 1 "+p.quote);
+    conversionNote="Non-USD conversion uses your entered rate.";
+  }
+  value=contract*tick*conversion;
+ }
+ const ticks=Math.round(Math.abs(entry-stop)/tick),distance=ticks*tick,pips=distance/unit;
+ const perLot=(ticks+buffer)*value+fee;
+ if(!Number.isFinite(perLot)||perLot<=0)throw Error("Invalid estimated one-lot risk.");
+ const raw=risk/perLot;let lot=0;
+ if(raw+1e-10>=min){
+  let k=Math.floor((Math.min(max,raw)-min)/step+1e-9);
+  if(k>=0)lot=Number((min+k*step).toFixed(12));
+  // Prevent rounding up beyond the entered risk or broker maximum.
+  while(lot>0&&(lot*perLot>risk+1e-9||lot>max+1e-10)){k--;lot=k<0?0:Number((min+k*step).toFixed(12));}
+ }
+ return {direction,distance,ticks,pips,unit,lot,step,min,loss:lot*perLot,pipValue:value*unit/tick,
+  positionPipValue:lot*value*unit/tick,perLot,risk,entry,stop,effectiveStop,symbol,conversionNote};
+}
+/* UI */
+const $=id=>document.getElementById(id),fmt=x=>Number(x).toLocaleString("en-US",{maximumFractionDigits:10,useGrouping:false}),
+ money=x=>Number(x).toLocaleString("en-US",{style:"currency",currency:"USD",minimumFractionDigits:2,maximumFractionDigits:2});
+const storeKey="simple-pip-lot-preferences-v1";
+let profiles={};try{const loaded=JSON.parse(localStorage.getItem(storeKey)||"{}");if(loaded&&typeof loaded==="object")profiles=loaded;}catch{}
+let result=null;
+for(const [symbol,p] of Object.entries(PRESETS)){
+ const o=document.createElement("option");o.value=symbol;o.textContent=symbol+" — "+p.label;$("symbol").appendChild(o);
+}
+const specIDs={contract:"contract",tick:"tick",unit:"unit",tickValue:"tick-value",min:"minimum",step:"step",max:"maximum"};
+function activeSpec(){
+ const symbol=$("symbol").value,spec={...PRESETS[symbol]};
+ for(const [key,id] of Object.entries(specIDs))spec[key]=$(id).value;
+ return spec;
+}
+function refreshCross(){
+ const p=PRESETS[$("symbol").value],show=p.quote!=="USD"&&!$("symbol").value.startsWith("USD")&&!$("tick-value").value.trim();
+ $("cross").hidden=!show;$("cross-label").textContent="USD value of 1 "+p.quote;
+ $("cross-rate").placeholder=p.quote==="JPY"?"e.g. 0.0067":p.quote==="GBP"?"e.g. 1.25":"Current USD conversion";
+}
+function loadSpec(restore=false){
+ const symbol=$("symbol").value,p={...PRESETS[symbol],...(restore?{}:profiles[symbol]||{})};
+ for(const [k,id] of Object.entries(specIDs))$(id).value=p[k]??"";
+ $("fee").value=p.fee??0;$("buffer").value=p.buffer??0;$("cross-rate").value=p.crossRate??"";
+ refreshCross();
+}
+function persist(){
+ const symbol=$("symbol").value;profiles[symbol]={...activeSpec(),fee:$("fee").value,buffer:$("buffer").value,crossRate:$("cross-rate").value};
+ try{localStorage.setItem(storeKey,JSON.stringify(profiles));}catch{}
+}
+function blank(message){
+ result=null;$("lot").textContent="— lots";$("result-caption").textContent=message;
+ for(const id of ["direction","distance","pips","ticks","value","position-value","loss"])$(id).textContent="—";
+ $("direction").className="";$("copy").disabled=true;
+}
+function warn(message,error=false){$("warning").textContent=message;$("warning").classList.toggle("error",error);}
+function lotText(r){
+ const decimalPlaces=x=>{const s=String(x);if(s.includes("e-"))return Number(s.split("e-")[1])+((s.split("e-")[0].split(".")[1]||"").length);return (s.split(".")[1]||"").length;};
+ return r.lot.toFixed(Math.min(12,Math.max(decimalPlaces(r.min),decimalPlaces(r.step))));
+}
+function calculate(explicit=false){
+ const inputs=[$("entry").value,$("stop").value,$("risk").value];
+ if(inputs.some(v=>!v.trim())){
+  blank("Enter entry, stop-loss and risk amount.");
+  warn("Illustrative broker settings. Check your MT5 contract specification.");
+  if(explicit)warn("Enter all three trade values.",true);
+  return;
+ }
+ try{
+  const r=estimate({symbol:$("symbol").value,entry:inputs[0],stop:inputs[1],risk:inputs[2],settings:activeSpec(),
+    crossRate:$("cross-rate").value,fee:$("fee").value,buffer:$("buffer").value});result=r;
+  $("lot").textContent=lotText(r)+" lots";$("result-caption").textContent=r.lot===0?"No permitted nonzero lot fits this risk.":"Rounded down to the lot increment.";
+  $("direction").textContent=r.direction;$("direction").className=r.direction==="BUY"?"buy":"sell";
+  $("distance").textContent=fmt(r.distance);$("pips").textContent=fmt(r.pips)+" × "+fmt(r.unit);
+  $("ticks").textContent=fmt(r.ticks);$("value").textContent="$"+fmt(r.pipValue);
+  $("position-value").textContent="$"+fmt(r.positionPipValue);$("loss").textContent=money(r.loss);
+  $("copy").disabled=false;
+  warn((r.lot===0?"The risk is below the minimum lot or lot cap. ":"")+
+    "Verify broker contract, tick value and lot increment. "+r.conversionNote+" Actual execution loss can differ.");
+ }catch(e){blank("Check your inputs");warn(e.message,true);}
+}
+$("symbol").addEventListener("change",()=>{loadSpec();$("entry").value="";$("stop").value="";calculate();});
+$("trade").addEventListener("input",e=>{
+ if(Object.values(specIDs).includes(e.target.id)||["fee","buffer","cross-rate"].includes(e.target.id)){refreshCross();persist();}
+ calculate();
+});
+$("trade").addEventListener("submit",e=>{e.preventDefault();calculate(true);});
+$("clear").addEventListener("click",()=>{$("entry").value="";$("stop").value="";$("risk").value="";calculate();$("entry").focus();});
+$("reset-spec").addEventListener("click",()=>{delete profiles[$("symbol").value];loadSpec(true);persist();calculate();});
+$("copy").addEventListener("click",async()=>{
+ if(!result)return;const r=result;const message=[r.symbol+" "+r.direction,"Entry: "+r.entry,"SL: "+r.stop,"Risk: "+money(r.risk),"Lot estimate: "+lotText(r),"Pips/units: "+fmt(r.pips)+" × "+fmt(r.unit),"Estimated loss: "+money(r.loss),"Verify broker specifications."].join("\n");
+ try{await navigator.clipboard.writeText(message);$("copy").textContent="Copied";setTimeout(()=>$("copy").textContent="Copy result",1800);}
+ catch{const box=document.createElement("textarea");box.value=message;document.body.appendChild(box);box.select();let copied=false;try{copied=document.execCommand("copy");}catch{}box.remove();$("copy").textContent=copied?"Copied":"Copy unavailable";setTimeout(()=>$("copy").textContent="Copy result",1800);}
+});
+$("symbol").value="XAUUSD";loadSpec();calculate();
+</script>
+</body>
+</html>
