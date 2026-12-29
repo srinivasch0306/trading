@@ -124,7 +124,7 @@ main{max-width:1150px;margin:auto;padding:32px 22px 30px}header{display:flex;jus
 <script>
 "use strict";
 // Public connection settings. The private access code belongs ONLY in Supabase Auth.
-const TRACKER_CONFIG = {
+let TRACKER_CONFIG = {
   url: "https://feyhxhrioyuntapsfanh.supabase.co",
   key: "sb_publishable_RcgimChIqGTk6EwvkWkDaw_40OarN57",
   ownerEmail: "srinivasch2202@gmail.com"
@@ -166,7 +166,7 @@ function estimate({symbol,entry,stop,risk,crossRate=""}){
  if(min>max)throw Error("Maximum lot cannot be smaller than minimum lot.");
  if(entry===stop)throw Error("Entry and stop-loss must be different.");
  const aligned=x=>Math.abs(x/tick-Math.round(x/tick))<1e-6;
- if(!aligned(entry)||!aligned(stop))throw Error("Price must align with tick size "+tick+".");
+ const tickWarning=(!aligned(entry)||!aligned(stop))?"Prices differ from preset tick size; verify MT5 prices.":"";
  const direction=entry>stop?"BUY":"SELL";
  let conversion,conversionNote="";
  if(p.quote==="USD")conversion=1;
@@ -178,8 +178,8 @@ function estimate({symbol,entry,stop,risk,crossRate=""}){
   conversionNote="Non-USD conversion uses your entered rate.";
  }
  const value=contract*tick*conversion;
- const ticks=Math.round(Math.abs(entry-stop)/tick),distance=ticks*tick,pips=distance/unit;
- const perLot=ticks*value;
+ const distance=Math.abs(entry-stop),ticks=distance/tick,pips=distance/unit;
+ const perLot=distance*contract*conversion;
  if(!Number.isFinite(perLot)||perLot<=0)throw Error("Invalid estimated one-lot risk.");
  const raw=risk/perLot;let lot=0;
  if(raw+1e-10>=min){
@@ -188,6 +188,7 @@ function estimate({symbol,entry,stop,risk,crossRate=""}){
   // Prevent rounding up beyond the entered risk or broker maximum.
   while(lot>0&&(lot*perLot>risk+1e-9||lot>max+1e-10)){k--;lot=k<0?0:Number((min+k*step).toFixed(12));}
  }
+ conversionNote=[conversionNote,tickWarning,lot===0?"Minimum lot requires estimated risk $"+(min*perLot).toFixed(2)+".":""].filter(Boolean).join(" ");
  return {direction,distance,ticks,pips,unit,lot,step,min,loss:lot*perLot,pipValue:value*unit/tick,
   positionPipValue:lot*value*unit/tick,perLot,risk,entry,stop,symbol,conversionNote,contract,tick,quote:p.quote,conversion};
 }
@@ -256,7 +257,7 @@ for(let m=-720;m<=840;m+=15){
 $("reset-offset").value="0";$("symbol").value="XAUUSD";refreshCross();
 function updateSave(){
  const a=active();
- $("save-trade").disabled=!(db&&user&&canTrade(a)&&loaded&&result&&result.lot>0&&!working&&!notionBusy&&!pendingExists());
+ $("save-trade").disabled=!(db&&user&&canTrade(a)&&loaded&&result&&result.lot>0&&!result.targetError&&!working&&!notionBusy&&!pendingExists());
  $("save-trade").textContent=a?.status==="breached"?"Breached account — select an active account":"Save as open trade";
  $("breach-account").disabled=!(user&&a&&loaded&&!working);
  $("new-account").disabled=!(user&&schemaReady&&!working);
@@ -271,7 +272,7 @@ function warning(message,error=false){setValue("warning",message);$("warning").c
 function tradeData(r){
  const target=$("target").value.trim()?num($("target").value,"Take-profit price"):null;
  if(target!==null&&((r.direction==="BUY"&&target<=r.entry)||(r.direction==="SELL"&&target>=r.entry)))throw Error("Take-profit must be on the profitable side of entry.");
- if(target!==null&&Math.abs(target/r.tick-Math.round(target/r.tick))>1e-6)throw Error("Take-profit must align with tick size "+r.tick+".");
+ 
  return {symbol:r.symbol,direction:r.direction,entry:r.entry,stop:r.stop,target,requested_risk:cents(r.risk),
  lot:r.lot,planned_loss:cents(r.loss),pip_distance:r.pips,contract_size:r.contract,pip_size:r.unit,quote_currency:r.quote,quote_rate:r.conversion};
 }
@@ -281,16 +282,17 @@ function calculate(explicit=false){
  try{
   const r=estimate({symbol:$("symbol").value,entry:values[0],stop:values[1],risk:values[2],crossRate:$("cross-rate").value});
   if(cents(r.risk)<=0||Math.abs(r.risk-cents(r.risk))>1e-8)throw Error("Risk must be a positive dollar amount with at most two decimals.");
-  const t=tradeData(r);result=r;
+  let t=null;try{t=tradeData(r);}catch(e){r.targetError=e.message;}result=r;
   setValue("lot",r.lot.toFixed(2)+" lots");setValue("result-caption",r.lot>0?"Rounded down to lot increment.":"No nonzero lot fits the entered risk.");
   setValue("direction",r.direction);$("direction").className=r.direction==="BUY"?"buy":"sell";
   setValue("distance",fmt(r.distance));setValue("pips",fmt(r.pips)+" × "+fmt(r.unit));setValue("ticks",fmt(r.ticks));
-  setValue("value",money(r.pipValue));setValue("loss",money(r.loss));setValue("profit",t.target===null?"—":money(closeEstimate(t,t.target)));
+  setValue("value",money(r.pipValue));setValue("loss",money(r.loss));setValue("profit",!t||t.target===null?"—":money(closeEstimate(t,t.target)));
   let note=r.conversionNote+" Verify contract sizes and lot increments in MT5. Costs excluded.";
   const a=active();
   if(a?.status==="breached")note="This account is breached. Start or select another account to save a new trade. "+note;
   if(a&&loaded&&canTrade(a)){const s=accountStats(a,trades);if(r.loss+s.openRisk>=Math.min(s.dailyRemaining,s.maxRemaining))note="Planned open risk meets or exceeds estimated loss room. "+note;}
-  warning(note.trim());updateSave();
+  if(t?.target!=null&&Math.abs(t.target/r.tick-Math.round(t.target/r.tick))>1e-6)note="Target differs from preset tick size. "+note;
+  warning((r.targetError?r.targetError+" ":"")+note.trim(),!!r.targetError);updateSave();
  }catch(e){blankResult("Check your inputs.");warning(e.message,true);}
 }
 $("trade").addEventListener("input",()=>calculate());
@@ -497,7 +499,7 @@ async function finishPending(job,key){
  localStorage.removeItem(key);return true;
 }
 $("save-trade").addEventListener("click",async()=>{
- calculate(true);if(!result||!canTrade(active())||!loaded||!user||working||notionBusy||result.lot<=0||pendingExists())return;
+ calculate(true);if(!result||result.targetError||!canTrade(active())||!loaded||!user||working||notionBusy||result.lot<=0||pendingExists())return;
  const id=selected,t=tradeData(result),s=accountStats(active(),trades),uid=user.id,key=pendingKey();
  if(t.planned_loss+s.openRisk>=Math.min(s.maxRemaining,s.dailyRemaining)&&!confirm("This planned risk meets or exceeds estimated remaining loss room, including other open risks. Save the record anyway?"))return;
  working=true;updateSave();let job;
